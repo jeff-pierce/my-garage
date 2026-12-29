@@ -1,0 +1,1157 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Garage</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172e2a;--muted:#546962;--green:#116149;--line:#dbe3de;--soft:#eaf3ee;--paper:#f5f7f5}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.48 "Segoe UI",system-ui,sans-serif}
+[hidden]{display:none!important}
+header{background:white;border-bottom:1px solid var(--line)}
+.wrap,main{width:min(1140px,92%);margin:auto}
+.wrap,.row,nav,.brand,.tools,.actions,button,.filterbar,.alert,.stats{display:flex;align-items:center;gap:10px}
+.wrap{justify-content:space-between;min-height:76px}
+.brand{font-size:22px;letter-spacing:-.9px;font-weight:750;white-space:nowrap}
+.brand svg{background:var(--green);color:white;border-radius:12px;padding:8px;width:40px;height:40px}
+svg{display:block;width:19px;height:19px;flex:none}
+button,input,select,textarea{font:inherit;border:1px solid #cfdad4;border-radius:10px;padding:10px 14px;color:inherit;background:white;min-width:0}
+button{font-weight:600;justify-content:center;cursor:pointer;font-size:14px;min-height:42px;line-height:1.3;transition:background .15s}
+button:hover,summary:hover{background:#edf3ef}
+button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid #d28c30;outline-offset:2px}
+.primary,#save,#fields button,#preferences button,#plan button:not([type]),#addForm button:not([type]){background:var(--green);color:white;border-color:transparent}
+.primary:hover,#save:hover,#fields button:hover,#preferences button:hover{background:#084934}
+nav button,.icon,.plain,.filterbar button{border:0;background:transparent;color:var(--muted);gap:7px}
+nav{gap:3px}
+nav button[aria-current],.icon[aria-current]{background:var(--soft);color:var(--green)}
+nav button{font-size:15px}
+.icon{padding:10px;min-width:42px}
+main{padding:34px 0 64px}
+.row{justify-content:space-between}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(28px,4vw,36px);line-height:1.2;letter-spacing:-1.35px}
+h2{font-size:22px;letter-spacing:-.6px;line-height:1.3}
+h3{font-size:18px}
+small,.sub{display:block;color:var(--muted);font-size:14px}
+.sub{margin-top:5px;font-size:15px}
+a,summary{color:var(--green);font-weight:600;cursor:pointer}
+.alert,#digest{background:#fff6e5;color:#704411;border:1px solid #ecd5a9;border-radius:12px;padding:12px 17px;margin:22px 0}
+.alert button{margin-left:auto;color:inherit;white-space:nowrap;padding:5px;min-height:32px}
+.alert{font-size:15px;gap:12px}
+.alert svg{color:#a85a09}
+.tools{justify-content:space-between;flex-wrap:wrap;margin:24px 0 18px}
+.filterbar{gap:4px;flex-wrap:wrap}
+.filterbar button{border-radius:30px;padding:8px 14px;min-height:38px}
+.filterbar button[aria-pressed=true]{background:var(--ink);color:white}
+.search{display:flex;align-items:center;gap:9px;border:1px solid #ccd7d1;background:white;border-radius:10px;padding:0 13px;color:var(--muted);margin:0;min-width:0}
+.search input{border:0;padding:10px 0;width:245px;max-width:100%;font-size:15px}
+.search:focus-within{box-shadow:0 0 0 2px var(--green)}
+.search input:focus{outline:0}
+#items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.card,.panel,#queue article,dialog{background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 4px #153c2610}
+.card{overflow:hidden;display:flex;flex-direction:column}
+.art{position:relative;height:148px;isolation:isolate;background:var(--sky)}
+.art>svg{height:100%;width:100%}
+.art button{position:absolute;right:12px;top:12px;background:#ffffffed;border-radius:50%;color:var(--ink);min-width:36px;min-height:36px;padding:7px}
+.art button:hover{background:#d4e6de}
+.info{padding:17px 19px 10px;flex:1}
+.info h2{font-size:19px;margin-bottom:6px}
+.info p{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);margin-top:6px}
+.actions{margin:4px 18px 15px;padding-top:12px;border-top:1px solid #e5ebe7;gap:3px}
+.actions button:first-child{margin-right:auto;color:var(--green);padding:6px;min-height:40px}
+.actions .icon{border-radius:9px}
+.stats{flex-wrap:wrap;font-size:14px;color:var(--muted);gap:6px}
+.stats svg{width:16px;height:16px}
+.panel,dialog{padding:24px}
+.panel{margin-top:20px}
+#queue{display:grid;gap:13px;margin-top:20px}
+#queue article{display:flex;align-items:center;gap:18px;padding:18px 22px}
+#queue article>div{flex:1}
+#queue h3{margin:2px 0}
+#queue p{color:var(--muted);font-size:15px}
+#queue a{font-size:14px}
+#queue article.warning{border-left:5px solid #d48720}
+#digest article,#pending article,#activity article,#historyList article{padding:14px 0;border-bottom:1px solid var(--line)}
+#digest button,#pending button,#shortcuts button{display:inline-flex;margin:8px 5px 0 0}
+#digest small{color:inherit}
+#usage,#reminders,#conversation,#maintenance{max-width:880px;margin:auto}
+label{display:block;font-weight:600;font-size:14px;margin:16px 0 6px}
+input,select,textarea{display:block;width:100%;font-size:16px;font-weight:400}
+textarea{resize:vertical}
+form>button,fieldset>button,form>p,.panel>p,.panel>small,details,#counts,#pending,#historyList{margin-top:14px}
+dialog{width:min(550px,94vw);color:inherit;max-height:90dvh;overflow-wrap:anywhere}
+dialog::backdrop{background:#0e241f80}
+dialog h2{margin:6px 0 12px}
+dialog form>button,#plan p button{display:inline-flex;margin-right:8px}
+#historyList article div,#messages p{white-space:pre-wrap}
+#messages{max-height:40vh;overflow:auto;overflow-wrap:anywhere}
+#messages p{padding:12px;background:var(--soft);border-radius:10px;margin:12px 0}
+#messages p:nth-child(even){background:var(--paper)}
+#options button,#options a{width:100%;justify-content:start;margin-top:8px;display:flex;padding:12px;text-decoration:none}
+#options #archive{color:#a23729}
+#bin{margin:18px auto}
+#empty,#status{text-align:center;padding:25px}
+#feedback,#savedPrefs{color:var(--green)}
+@media(max-width:980px){#items{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{flex-wrap:wrap;padding:12px 0}nav{order:3;width:100%;justify-content:space-between}.search{width:100%}.search input{flex:1}.tools{gap:12px}.filterbar{order:2}}
+@media(max-width:640px){main{padding-top:22px}nav button{flex-direction:column;gap:4px;padding:8px 4px;font-size:12px;flex:auto}.brand{font-size:20px}.brand svg{width:35px;height:35px}.wrap{gap:8px;padding-bottom:7px}#items{grid-template-columns:1fr;gap:15px}.alert{flex-wrap:wrap;gap:6px;padding:12px;margin:16px 0}.alert span{flex:1}.alert button{width:100%;justify-content:end}.filterbar{gap:2px}.filterbar button{font-size:13px;padding:8px}.tools{margin:14px 0}.row{flex-wrap:wrap}.row button{padding:10px}.panel,dialog{padding:16px}#queue article{align-items:start;flex-direction:column;padding:16px;gap:10px}.art{height:142px}.sub{font-size:14px}#shortcuts button{padding:8px}input[type=file]{font-size:14px}}
+.art>svg{overflow:visible}
+.art{overflow:hidden}
+.info,.panel,article{overflow-wrap:anywhere;min-width:0}
+.info small{margin-bottom:5px}
+.alert button{flex-direction:row-reverse}
+#activity:empty::after{content:"No activity in the last 30 days.";color:var(--muted)}
+#queue .secondary{color:var(--green);background:var(--soft);border:0}
+#queue .secondary:hover{background:#dcece2}
+#queue article>div{min-width:0}
+@media(max-width:640px){
+ .alert button{width:auto;font-size:13px}
+ .alert{font-size:14px;padding:9px 12px}
+ .alert strong{display:block}
+ .card{display:grid;grid-template-columns:30% minmax(0,1fr);align-items:center;position:relative;padding:12px 12px 0;column-gap:12px}
+ .art{position:static;height:auto;aspect-ratio:1.52;border-radius:10px;overflow:hidden}
+ .art>svg{overflow:hidden;transform:scale(1.15);transform-origin:center bottom}
+ .art button{right:5px;top:7px;background:transparent}
+ .info{padding:4px 30px 4px 0}
+ .info h2{font-size:17px;line-height:1.25}
+ .stats,.info small{font-size:13px;line-height:1.35}
+ .stats svg{display:none}
+ .actions{grid-column:1/-1;margin:10px 0 3px;padding:3px 0 0}
+ .actions .icon{min-width:46px}
+}
+@media(max-width:380px){.alert button svg{display:none}.filterbar button{padding:7px 5px;font-size:12px}.alert{gap:4px}.alert button{padding:2px}.card{column-gap:8px}}
+#scanner{width:min(600px,95vw)}
+#scanControls{border:0;padding:0;margin:0;min-width:0}
+#scanner button{margin-top:10px}
+#scanner small,#scanner h3,#scanner p{margin-top:10px}
+#scanStatus,#scanWarnings,#matchInfo{color:#87451d}
+#impact:not(:empty),#scanSource{background:var(--soft);padding:12px;border-radius:10px}
+#confirmScan,#analyze{width:100%}
+.pair,.follow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pair label,.follow input{min-width:0}
+.follow{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:10px;grid-template-columns:1fr auto}
+.follow{grid-template-columns:repeat(2,minmax(0,1fr))}
+.follow>input,.follow>strong,.follow>button{grid-column:1/-1}
+.follow input,.follow select{min-width:0;width:100%}
+.follow>label{min-width:0;margin:0}
+.follow[data-priority=urgent]{border-left:4px solid #b63c27}
+.follow[data-priority=soon]{border-left:4px solid #c68323}
+.follow small{grid-column:1/-1}
+#scanner .follow button{margin:0}
+.check{display:flex;align-items:start;gap:10px}
+.check input{width:18px;height:18px;flex:none}
+@media(max-width:480px){.follow{grid-template-columns:1fr}.pair{grid-template-columns:1fr;gap:0}.scanActions{width:100%}.scanActions button{flex:1}}
+.recordAction{margin:10px 0 0 auto;color:#923229;background:white}
+#recordBin{margin-top:18px}
+#recordBin article{padding:14px 0;border-bottom:1px solid var(--line)}
+#recordCheck p{margin:12px 0;white-space:pre-wrap}
+#recordCheck .danger{background:#9a332b;color:white}
+#fileCheck{background:var(--soft);padding:12px;border-radius:10px}
+.analysisAction{margin-top:12px;color:var(--green);background:var(--soft)}
+#apiState,#sourceWarning{padding:12px;border-radius:10px;background:#fff4df;color:#714916}
+#fileMode{margin:12px 0}
+#fileMode button{width:100%;margin-bottom:6px}
+.recallLink{margin-top:8px;color:var(--green);background:var(--soft);padding:6px 10px;border-radius:8px;font-size:14px;min-height:36px}
+.recallLink.pending{background:#fff3da;color:#784412}
+#recallDialog{padding:22px}
+#recallDialog article{padding:10px 0;border-top:1px solid var(--line)}
+#recallDialog summary{cursor:pointer;color:var(--green);font-weight:600}
+#recallDialog .check{align-items:flex-start}
+#recallDialog .sub{margin:8px 0}
+#recallDialog fieldset{padding:0;border:0;margin:0;min-width:0}
+#recallForm .row{margin-top:18px}
+#recallDialog .row button{margin:0}
+
+#cfList{max-height:40dvh;overflow:auto;overscroll-behavior:contain}
+#cfList label{padding:12px 4px;border-top:1px solid #ddd;margin:0}
+#cfList small{display:block;margin-top:4px}
+#cfList span{min-width:0}
+#cfList strong{display:block}
+#cfList em{font-style:normal;color:#944600}
+#cfSummary{font-weight:600}
+@media(max-width:640px){#cfList{max-height:29dvh}#cfDialog p{margin:8px 0}}
+#cfDialog{width:min(690px,95vw)}
+</style>
+<header><div class="wrap">
+<div class="brand"><span data-icon="garage"></span>My Garage</div>
+<nav aria-label="Main">
+<button data-view="garage" data-icon="grid" aria-current="page">Garage</button>
+<button data-view="maintenance" data-icon="tool">Maintenance</button>
+<button data-view="reminders" data-icon="bell">Reminders</button>
+<button data-view="conversation" data-icon="chat">Garage chat</button>
+</nav>
+<button class="icon" data-view="usage" data-icon="settings" aria-label="Activity and settings" title="Activity and settings"></button>
+</div></header>
+<main>
+<div id="status" role="status">Loading garage…</div>
+<section id="digest" hidden aria-live="polite"></section>
+<section id="garage">
+<div class="row"><div><h1>My garage</h1><p class="sub" id="summary"></p></div><div class="row scanActions"><button id="add" data-icon="plus">Add item</button><button class="primary" id="scan" data-icon="book">Scan receipt</button></div></div>
+<div id="notice"></div>
+<div class="tools"><div class="filterbar" id="categories" aria-label="Categories"></div>
+<label class="search" data-icon="search"><input id="filter" type="search" placeholder="Search equipment or parts" aria-label="Search equipment or parts"></label></div>
+<div id="items"></div><p id="empty" hidden role="status"></p>
+<button class="plain" id="bin">Archived items</button>
+</section>
+<section id="maintenance" hidden>
+<h1>Maintenance</h1><p class="sub">Service guidance and safety notices for your garage.</p>
+<div class="tools"><label class="search" data-icon="search"><input type="search" id="taskSearch" aria-label="Find maintenance" placeholder="Find an item or task"></label></div>
+<div id="queue"></div></section>
+<section id="reminders" hidden>
+<div class="row"><h1>Reminders</h1><button id="addReminder" class="primary" data-icon="plus">Add reminder</button></div>
+<p class="sub">Reminders appear in the garage when you open it or save an update. No texts or emails.</p>
+<div class="panel"><h2>Open reminders</h2><div id="pending"></div></div>
+<div class="panel"><h2>Reminder settings</h2>
+<form id="preferences">
+<label for="frequency">After I review reminders, show the next summary</label>
+<select id="frequency"><option value="1">Next day</option><option value="3">In 3 days</option><option value="7">In a week</option><option value="0">Only on the Reminders page</option></select>
+<label for="resume">Vacation mode · resume on</label>
+<input type="date" id="resume">
+<small>Leave blank to keep summaries on. Dates use your device’s calendar.</small>
+<button>Save preferences</button>
+<span id="savedPrefs" role="status"></span>
+</form>
+</div></section>
+<section id="usage" hidden><h1>Garage activity</h1><div class="panel"><h2>Last 30 days</h2>
+<div id="counts"></div>
+<small>Garage calculations use no AI. Account token usage and separate ChatGPT tasks aren’t tracked here.</small>
+<details open><summary>Recent activity</summary><div id="activity"></div></details>
+</div><button class="plain" data-view="reminders" data-icon="settings">Reminder settings</button></section>
+<section id="conversation" hidden><h1>Garage chat</h1><p class="sub">Search a vehicle’s records or save a quick service update.</p>
+<div class="panel"><label for="asset">Equipment</label><select id="asset"></select><div id="messages" role="log" aria-live="polite"></div><form id="chat"><label for="entry">Ask a question or enter a record update</label><textarea id="entry" rows="3" maxlength="2000" required placeholder="What tires does it take? Or: Rotated tires at 81,500 miles"></textarea><button class="primary">Ask</button><button type="button" id="save">Save as update</button></form></div></section>
+<dialog id="options" aria-labelledby="optionTitle"><h2 id="optionTitle"></h2><div id="optionList"></div><button id="closeOptions">Close</button></dialog>
+<dialog id="recallDialog" aria-labelledby="recallHeading">
+<small id="recallItem"></small><h2 id="recallHeading">Recall 97-070</h2>
+<p id="recallCurrent"></p>
+<p class="sub">Record the shop’s finding for this saw. Dismissing a reminder leaves the recall unchanged. <a href="https://www.cpsc.gov/Recalls/1997/cpsc-stihl-inc-recall-chain-saws" target="_blank" rel="noopener">View CPSC notice</a></p>
+<form id="recallForm"><fieldset id="recallFields">
+<label>Update recall<select required id="recallChoice"></select></label>
+<label id="recallDateLabel">Service or review date (optional)<input type="date" id="recallDate"></label>
+<label>Shop or notes (optional)<textarea rows="2" id="recallDetails" maxlength="500" placeholder="Dealer name, repair order or reason"></textarea></label>
+<label class="check"><input type="checkbox" id="recallConfirmed" required><span id="recallCheck"></span></label>
+<div class="row"><button class="primary" id="saveRecall">Save status</button><button type="button" class="secondary" id="cancelRecall">Cancel</button></div>
+</fieldset></form>
+<details id="recallHistory"><summary>Recall history</summary><div id="recallLog"></div></details>
+</dialog>
+<dialog id="planner"><form id="plan">
+<h2 id="planTitle">Add reminder</h2>
+<label for="target">Vehicle or equipment</label><select id="target"></select>
+<label for="subject">Remind me to</label><input id="subject" maxlength="150" placeholder="Check wipers for streaks" required>
+<label for="due">Show on</label><input type="date" id="due" required>
+<div id="shortcuts"></div>
+<p><button>Save reminder</button><button type="button" id="cancelPlan">Cancel</button></p>
+</form></dialog>
+<dialog id="newItem"><form id="addForm"><h2>Add equipment</h2><label for="name">Name or nickname</label><input id="name" maxlength="120" required><label for="group">Category</label><select id="group"><option>Vehicles</option><option>Off-road</option><option>Power equipment</option></select><button>Add item</button><button type="button" id="cancelAdd">Cancel</button></form></dialog><dialog id="records" aria-labelledby="vehicle">
+<form id="recordForm">
+<button type="button" id="closeRecords" style="float:right">Close</button>
+<small>Service records</small><h2 id="vehicle"></h2><div id="recordRecall"></div>
+<button type="button" id="cfOpen">Import CARFAX history</button>
+<fieldset id="fields" style="border:0;padding:0;margin:0;min-width:0">
+<label for="work">What did you do?</label>
+<textarea id="work" rows="2" maxlength="2000" placeholder="Passed emissions or changed the wiper blades"></textarea>
+<div class="pair">
+<label>Record date<input type="date" id="when" required></label>
+<label>Miles (optional)<input type="number" inputmode="numeric" min="0" max="9999999" id="reading"></label></div>
+<label for="documentFile">Attach a document or invoice photo</label>
+<input id="documentFile" type="file" accept="application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif">
+<small>Analyze a receipt to fill in its details, or save an attachment manually. Originals are retained.</small>
+<div id="fileMode" hidden>
+<button type="button" id="cardScan" class="primary">Analyze document</button>
+<small>Review the extracted date, mileage, cost and follow-ups before saving. PDF, JPEG, PNG or WebP up to 10 MB.</small>
+</div>
+<label class="check" id="fileCheck" hidden><input type="checkbox" id="fileConfirmed"><span id="fileTarget"></span></label>
+<button id="manualSave">Save record</button>
+</fieldset>
+<p id="feedback" role="status"></p></form>
+<h2>History</h2><div id="historyList"></div>
+<details id="recordBin" hidden><summary id="binCount">Deleted records</summary><div id="removedList"></div></details>
+</dialog>
+<dialog id="recordCheck" aria-labelledby="checkHeading">
+<h2 id="checkHeading"></h2>
+<strong id="checkVehicle"></strong>
+<p id="checkDetails"></p>
+<p id="checkEffect"></p>
+<p id="checkError" role="alert"></p>
+<div class="row"><button type="button" id="cancelRecordChange" autofocus>Cancel</button>
+<button type="button" id="acceptRecordChange"></button></div>
+</dialog>
+<dialog id="scanner" aria-labelledby="scanHeading">
+<form id="scanForm">
+<div class="row"><h2 id="scanHeading">Scan a receipt</h2><button type="button" id="cancelScan">Close</button></div>
+<fieldset id="scanControls">
+<div id="pickFile">
+<p id="apiState" hidden>Local API status</p>
+<p id="scanContext"></p>
+<p>Only the sample is enabled in this demo. Review the results before saving.</p>
+<div id="selectDocument">
+<label for="scanFile">Photo or PDF · up to 10 MB</label>
+<input type="file" id="scanFile" accept=".pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/jpeg,image/png,image/webp">
+<small>PDF, JPEG, PNG or WebP. For manual entry or HEIC, use Records on the item.</small>
+</div>
+<button type="button" class="primary" id="analyze">Analyze document</button>
+<button type="button" id="sample" hidden>Try sample receipt</button>
+</div>
+<div id="reviewScan" hidden>
+<p id="scanSource"></p><small id="scanPrice"></small>
+<div id="quoteCheck" role="status"></div><p id="scanWarnings"></p>
+<p id="sourceWarning" hidden></p>
+<label for="scanVin">VIN if shown</label><input id="scanVin" maxlength="17" autocapitalize="characters">
+<label for="scanAsset">Confirm vehicle or equipment</label><select id="scanAsset" required></select>
+<small id="matchInfo"></small>
+<div class="pair">
+<label>Service date<input type="date" id="scanDate" required></label>
+<label>Odometer (mi)<input type="number" id="scanMiles" min="0" max="9999999" step="1"></label>
+</div>
+<p id="impact" role="status"></p>
+<div class="pair">
+<label>Service provider<input id="scanShop" maxlength="120"></label>
+<label>Invoice number<input id="scanInvoice" maxlength="100"></label>
+</div>
+<div class="pair">
+<label>Invoiced (USD)<input id="billed" type="number" step=".01" min="0" max="9999999.99"></label>
+<label>Paid (USD)<input id="scanCost" type="number" step=".01" min="0" max="9999999.99"></label>
+</div>
+<small id="paymentHint"></small>
+<label for="completed">Service performed</label>
+<textarea id="completed" maxlength="1800" rows="3" placeholder="Only list work actually completed"></textarea>
+<label id="originalLabel" hidden>Original notes<textarea id="originalNotes" maxlength="1800" rows="2"></textarea></label>
+<h3>Deferred or recommended</h3>
+<small>These are editable review dates. A mileage target can bring a reminder forward. Clear the date for history only. Quotes are separate from the invoice.</small>
+<div id="followups"></div>
+<button type="button" id="addFollow">+ Add follow-up</button>
+<label class="check"><input type="checkbox" id="confirmed" required> I checked the vehicle and the details against the document.</label>
+<button type="submit" class="primary" id="confirmScan">Confirm and save</button>
+</div>
+</fieldset>
+<p id="scanStatus" role="status"></p>
+</form></dialog>
+<dialog id="cfDialog" aria-labelledby="cfTitle">
+<button id="cfClose" style="float:right">Close</button>
+<small>CARFAX Car Care</small><h2 id="cfTitle">Import service history</h2>
+<p id="cfVehicle"></p>
+<label>Service History PDF<input type="file" id="cfFile" accept="application/pdf"></label>
+<small>Print all pages from Car Care. The PDF stays in this browser. Only selected visits are saved.</small>
+<p role="status" id="cfStatus"></p>
+<div hidden id="cfReview">
+<div id="cfSummary"></div>
+<p><small>Review possible matches before adding a separate record. Existing invoices and reminders stay intact.</small></p>
+<div id="cfList"></div>
+<label class="check"><input type="checkbox" id="cfConfirm"><span id="cfCheck"></span></label>
+<button class="primary" id="cfSave" disabled>Import selected</button>
+</div></dialog>
+</main><script>
+const $=id=>document.getElementById(id);
+const el=(tag,t)=>Object.assign(document.createElement(tag),{textContent:t});
+let rows=[],events=[],deleted=[],showDeleted=false,busy=false,ready=false;
+let removedRecords=[],recordChanges=new Map();
+function applyRecordChanges(entries){
+ recordChanges=new Map(entries.filter(e=>e.action==='deleteRecord'||e.action==='restoreRecord').map(e=>[e.recordId,e]));
+ const removed=id=>recordChanges.get(id)?.action==='deleteRecord';
+ removedRecords=entries.filter(e=>removed(e.id));
+ const linked=new Set(entries.filter(e=>removed(e.sourceId)).map(e=>e.ref));
+ return entries.filter(e=>!removed(e.id)&&!(e.action==='reminder'&&linked.has(e.ref)));
+}
+const key=r=>r.siteKey||r.id||r.title;
+const log=r=>events.filter(e=>(!e.action||e.action==='note')&&(e.key===key(r)||e.key===r.title)).sort((a,b)=>recordDate(a).localeCompare(recordDate(b)));
+const recordDate=e=>e.date||e.at.slice(0,10);
+function showHistory(r){
+ const list=$('historyList');
+ $('recordRecall').replaceChildren();
+ if(hasRecall(r))$('recordRecall').append(recallButton(r));
+ list.replaceChildren();
+ const removed=removedRecords.filter(e=>e.key===key(r)||e.key===r.title).slice().reverse();
+ $('recordBin').hidden=!removed.length;
+ $('binCount').textContent='Deleted records ('+removed.length+')';
+ $('removedList').replaceChildren();
+ const entries=log(r).reverse();
+ for(const e of recallEvents(r).reverse()){
+   const item=el('article','');
+   item.append(el('small','Recorded '+new Date(e.at).toLocaleDateString()),el('div',e.note));
+   list.append(item);
+ }
+ if(!entries.length&&!list.childElementCount)list.append(el('small','No service records yet.'));
+ for(const e of [...entries,...removed]){
+   const restoring=removed.includes(e);
+   const item=el('article','');
+   item.append(el('small',recordDate(e)+(e.miles!=null?' · '+e.miles.toLocaleString()+' mi':'')),el('div',e.note));
+   if(e.receipt?.scanUSD!=null)item.append(el('small',costLabel(e.receipt.scanUSD)));
+   if(e.receipt?.paymentEvidence)item.append(el('small','Payment evidence · '+e.receipt.paymentEvidence));
+   for(const d of e.receipt?.deferred||[])if(d.reason||d.interval||d.targetMiles!=null)
+     item.append(el('small',[d.task,d.reason,d.interval,targetLabel(d)].filter(Boolean).join(' · ')));
+   if(e.receipt?.historyOnly&&e.miles!=null)item.append(el('small','Historical mileage · current reading unchanged'));
+   if(e.attachment){
+     const link=el('a','Download '+e.attachment.name);
+     link.href='/records/'+e.attachment.id;
+     link.download=e.attachment.name;
+     item.append(link);
+     if(!restoring&&!e.receipt){
+       const analyzeSaved=button('Analyze existing document','book',()=>beginScan(r,e));
+       analyzeSaved.type='button';analyzeSaved.className='analysisAction';
+       item.append(analyzeSaved);
+     }
+   }
+   const action=button(restoring?'Restore record':'Delete record',null,()=>checkRecord(r,e,restoring));
+   action.className=restoring?'secondary':'recordAction';
+   item.append(action);
+   (restoring?$('removedList'):list).append(item);
+ }
+}
+function checkRecord(r,entry,restoring){
+ if(busy)return;
+ const dialog=$('recordCheck'),yes=$('acceptRecordChange'),cancel=$('cancelRecordChange');
+ $('checkHeading').textContent=restoring?'Restore this record?':'Are you sure you want to delete this record?';
+ $('checkVehicle').textContent=r.title;
+ $('checkDetails').textContent=[recordDate(entry),entry.miles!=null?entry.miles.toLocaleString()+' mi':'',
+   entry.attachment?.name,entry.note.slice(0,240)].filter(Boolean).join('\n');
+ $('checkEffect').textContent=restoring?
+   'This brings back the record, its attachment and any open reminders it created. Mileage will be recalculated.':
+   'Mileage will be recalculated and linked reminders will be hidden. You can restore this entry and its attachment from Deleted records.';
+ $('checkError').textContent='';
+ yes.textContent=restoring?'Restore record':'Yes, delete record';
+ yes.className=restoring?'primary':'danger';
+ cancel.onclick=()=>dialog.close();
+ dialog.oncancel=e=>{if(busy)e.preventDefault()};
+ const payload={action:restoring?'restoreRecord':'deleteRecord',recordId:entry.id,key:entry.key,
+   previous:recordChanges.get(entry.id)?.id||null,id:crypto.randomUUID(),confirmed:true,note:'Service record change',miles:null};
+ yes.onclick=async()=>{
+   if(busy)return;
+   busy=yes.disabled=cancel.disabled=true;
+   try{
+     const res=await fetch('/journal',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+     if(!res.ok){
+       const problem=await res.json().catch(()=>({}));
+       $('checkError').textContent=problem.error||'Could not save. Reload to check the record.';
+       return;
+     }
+     await refresh();
+     showHistory(r);
+     $('feedback').textContent=restoring?'Record restored.':'Record moved to Deleted records.';
+     dialog.close();
+   }catch{$('checkError').textContent='Change not confirmed. Reload and check the history.'}
+   finally{busy=yes.disabled=cancel.disabled=false}
+ };
+ dialog.showModal();
+}
+
+function openCarfax(r){
+ const dialog=$('cfDialog'),file=$('cfFile'),status=$('cfStatus'),save=$('cfSave'),confirm=$('cfConfirm');
+ const version=journalVersion,history=log(r).map(e=>({...e,date:recordDate(e)}));
+ const lock=value=>{file.disabled=$('cfClose').disabled=value};
+ dialog.oncancel=e=>{if(file.disabled)e.preventDefault()};
+ $('cfClose').onclick=()=>dialog.close();
+ $('cfVehicle').textContent=r.title;
+ $('cfCheck').textContent='I checked these visits belong to '+r.title+'. The PDF does not verify the VIN.';
+ file.value=status.textContent='';
+ $('cfReview').hidden=true;
+ file.onchange=async()=>{
+   $('cfReview').hidden=true;
+   const pdf=file.files[0];
+   if(!pdf)return;
+   status.textContent='Reading service history…';
+   lock(true);
+   try{
+     const {readHistory,compare}=await import('/carfax.mjs');
+     const visits=await readHistory(pdf);
+     const list=$('cfList');
+     list.replaceChildren();
+     confirm.checked=false;
+     const choices=[],counts={};
+     for(const v of visits){
+       counts[v.kind]=(counts[v.kind]||0)+1;
+       const warning=compare(v,history);
+       const row=el('label',''),box=el('input',''),body=el('span','');
+       row.className='check';
+       box.type='checkbox';
+       box.disabled=warning==='Already imported';
+       box.checked=!warning&&v.kind!=='Registration';
+       body.append(el('strong',v.date+' · '+v.shop),el('small',v.kind+' · '+(v.miles==null?'Mileage unavailable':v.miles.toLocaleString()+' mi')),el('div',v.services.join(' · ')));
+       if(warning)body.append(el('em',warning));
+       row.append(box,body);
+       list.append(row);
+       choices.push({v,box});
+     }
+     const selected=()=>choices.filter(c=>c.box.checked).map(c=>c.v);
+     const update=()=>{
+       const n=selected().length;
+       save.textContent='Import '+n+' of '+visits.length+' records';
+       save.disabled=!n||!confirm.checked;
+     };
+     list.onchange=confirm.onchange=update;
+     update();
+     $('cfSummary').textContent=Object.entries(counts).map(([k,n])=>n+' '+k.toLowerCase()).join(' · ');
+     const known=choices.filter(c=>c.box.disabled).length;
+     status.textContent=known===visits.length?'All records already imported.':(known?known+' already imported. ':'')+'Registration entries are optional.';
+     $('cfReview').hidden=false;
+     dialog.scrollTop=0;
+     list.scrollTop=0;
+     save.onclick=async()=>{
+       if(save.disabled)return;
+       const data={key:key(r),title:r.title,action:'carfax',version,confirmed:confirm.checked,visits:selected()};
+       lock(true);
+       save.disabled=confirm.disabled=list.inert=true;
+       try{
+         const res=await fetch('/journal',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)});
+         if(!res.ok){status.textContent=(await res.json().catch(()=>null))?.error||'Refresh and check history before retrying.';return}
+         dialog.close();
+         $('feedback').textContent='Imported '+data.visits.length+' CARFAX records.';
+         try{await refresh();showHistory(r)}catch{$('feedback').textContent+=' Reload to see history.'}
+       }catch{status.textContent='Check history before retrying. Could not confirm the save.'}
+       finally{lock(false);confirm.disabled=list.inert=false;update()}
+     };
+   }catch(err){status.textContent=err.message||'Could not read the PDF. Try printing all pages again.'}
+   finally{lock(false)}
+ };
+ dialog.showModal();
+}
+function openRecords(r){
+ $('cfOpen').hidden=r.group!=='Vehicles';
+ $('cfOpen').onclick=()=>openCarfax(r);
+ const form=$('recordForm'),dialog=$('records');
+ form.reset();
+ $('recordBin').open=false;
+ const checkFile=()=>{
+   const selected=!!$('documentFile').files.length;
+   $('fileMode').hidden=!selected;
+   $('manualSave').textContent=selected?'Save without analysis':'Save record';
+   $('fileCheck').hidden=!selected;
+   $('fileConfirmed').required=selected;
+   $('fileConfirmed').checked=false;
+   $('fileTarget').textContent='Save to '+r.title+' without analysis or VIN checks (up to 15 MB).';
+ };
+ $('cardScan').onclick=()=>beginScan(r,null,$('documentFile').files[0]);
+ $('documentFile').onchange=checkFile;
+ checkFile();
+ $('vehicle').textContent=r.title;
+ $('feedback').textContent='';
+ const now=new Date();
+ $('when').value=new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10);
+ showHistory(r);
+ dialog.showModal();
+ dialog.scrollTop=0;
+ form.onsubmit=async event=>{
+   event.preventDefault();
+   if(busy)return;
+   const file=$('documentFile').files[0],note=$('work').value.trim(),status=$('feedback');
+   if(!file&&!note){status.textContent='Enter a note or select a file.';return}
+   if(file&&(!file.size||file.size>15*1024*1024)){status.textContent='Choose a nonempty file up to 15 MB.';return}
+   const entry={id:crypto.randomUUID(),key:key(r),date:$('when').value,note:note||file.name,miles:$('reading').valueAsNumber};
+   const json=JSON.stringify(entry);
+   let options={headers:{'Content-Type':'application/json'},body:json};
+   if(file){
+     const body=new FormData();
+     body.append('entry',json);
+     body.append('document',file);
+     options={body};
+   }
+   busy=$('fields').disabled=$('closeRecords').disabled=true;
+   status.textContent='Saving…';
+   try{
+     let res;
+     for(let i=0;i<3;i++){
+       res=await fetch('/journal',{method:'POST',...options});
+     if(res.status!==409||res.headers.get('content-type')?.includes('application/json'))break;
+     }
+     if(res.status===409){status.textContent=(await res.json().catch(()=>({}))).error||'Record changed. Refresh and try again.';return}
+     if(res.status===415){status.textContent='Choose a PDF, JPEG, PNG, WebP or HEIC file.';return}
+     if(!res.ok)throw Error();
+     $('documentFile').value=$('work').value=$('reading').value='';
+     checkFile();
+     status.textContent='Record saved.';
+     try{await refresh();showHistory(r)}catch{status.textContent='Saved. Reload to see the updated history.'}
+   }catch{status.textContent='Could not confirm the save. Check history after reloading.'}
+   finally{busy=$('fields').disabled=$('closeRecords').disabled=false}
+ };
+}
+$('records').oncancel=e=>{if(busy)e.preventDefault()};
+$('closeRecords').onclick=()=>$('records').close();
+function odometer(r,excludeId){
+ const line=(r.card||'').split('\n').find(l=>/[\d,]+ (?:miles|mi\b)/i.test(l))||'';
+ const amount=line.match(/([\d,]+) (?:miles|mi\b)/i)?.[1];
+ const stamp=line.match(/\b(?:20\d\d-\d\d-\d\d|[A-Z][a-z]+ \d{1,2}, 20\d\d)\b/)?.[0];
+ const parsed=stamp&&Date.parse(stamp+(stamp.includes(',')?' UTC':''));
+ let latest={value:amount?Number(amount.replaceAll(',','')):NaN,date:Number.isFinite(parsed)?new Date(parsed).toISOString().slice(0,10):''};
+ for(const e of log(r)){
+   if(e.id===excludeId||!Number.isFinite(e.miles)||e.receipt?.historyOnly)continue;
+   const date=recordDate(e);
+   if(date<latest.date||e.miles<latest.value)continue;
+   if(e.carfax&&Number.isFinite(latest.value)&&!latest.date)continue;
+   if((e.receipt||e.carfax)&&date===latest.date)continue;
+   latest={date,value:e.miles};
+ }
+ return latest;
+}
+const miles=r=>odometer(r).value;
+function readingDecision(r,date,value,excludeId){
+ const current=odometer(r,excludeId);
+ if(!Number.isFinite(value))return 'No odometer update.';
+ if(!date)return 'Choose the service date.';
+ if(!Number.isFinite(current.value))return '';
+ if(!current.date)return 'Current mileage has no verified date. Keep this reading in history only.';
+ if(date<=current.date)return 'This date is not newer. Keep this reading in history only.';
+ if(value<current.value)return 'Lower than current mileage. Check the number. This reading stays in history only.';
+ return '';
+}
+const receiptVins=r=>(r.card||'').toUpperCase().match(/\b[A-HJ-NPR-Z0-9]{17}\b/g)||[];
+function matchReceipt(draft){
+ const vin=draft.vin.trim().toUpperCase();
+ const words=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
+ const model=words(draft.vehicle);
+ const hits=vin?rows.filter(r=>receiptVins(r).includes(vin)):
+   rows.filter(r=>model.length>=6&&words(r.title).includes(model));
+ return hits.length===1?key(hits[0]):'';
+}
+const mazda='https://www.mazdausa.com/static/manuals/2019/cx5/contents/07030501.html';
+const hasRecall=r=>/\bstihl\b.*\b029\b/i.test(r.title);
+const recallEvents=r=>events.filter(e=>e.action==='recall'&&e.key===key(r)&&e.campaign==='97-070');
+const recallState=r=>recallEvents(r).at(-1);
+const recallOpen=r=>(recallState(r)?.status||'open')==='open';
+function recallButton(r){
+ const state=recallState(r);
+ const label=recallOpen(r)?'Update recall':state.status==='completed'?'Recall completed':'Recall not applicable';
+ const b=button(label,null,()=>openRecall(r));
+ b.type='button';b.className='recallLink'+(recallOpen(r)?' pending':'');
+ return b;
+}
+function openRecall(r){
+ if(!ready||busy)return;
+ const dialog=$('recallDialog'),form=$('recallForm'),choice=$('recallChoice'),prior=recallState(r);
+ const current=prior?.status||'open',date=$('recallDate'),check=$('recallConfirmed');
+ form.reset();
+ $('recallItem').textContent=r.title;
+ $('recallCurrent').textContent=prior?.note||'Open · No recall work recorded.';
+ choice.replaceChildren(new Option('Choose a status',''));
+ for(const [value,label] of Object.entries({completed:'Completed by shop',excluded:'Not applicable · remove notice',open:'Reopen recall'})){
+   if(value!==current)choice.add(new Option(label,value));
+ }
+ choice.value='';date.max=day();
+ const update=()=>{
+   check.checked=false;
+   $('recallDateLabel').hidden=choice.value==='open';
+   $('saveRecall').disabled=!choice.value;
+   $('recallCheck').textContent=({completed:'I confirm the recall work was completed on this saw.',
+     excluded:'I confirmed this notice does not apply to this saw. Remove it from active maintenance.',
+     open:'Restore the active notice and keep previous history.'})[choice.value]||'Choose a status to confirm.';
+ };
+ choice.onchange=update;update();
+ date.oninput=$('recallDetails').oninput=()=>{check.checked=false};
+ const history=recallEvents(r).reverse();
+ $('recallHistory').open=false;$('recallHistory').hidden=!history.length;
+ $('recallLog').replaceChildren(...history.map(e=>{
+   const item=el('article','');item.append(el('small',new Date(e.at).toLocaleString()),el('div',e.note));return item;
+ }));
+ $('cancelRecall').onclick=()=>dialog.close();
+ dialog.oncancel=e=>{if(busy)e.preventDefault()};
+ form.onsubmit=async e=>{
+   e.preventDefault();
+   if(!choice.value||!check.checked||busy)return;
+   const data={key:key(r),campaign:'97-070',status:choice.value,details:$('recallDetails').value.trim(),
+     date:choice.value==='open'?null:date.value||null,confirmed:true};
+   $('recallFields').disabled=true;
+   try{
+     if(await updateAutomation('recall','Recall 97-070',data,prior)){
+       if($('records').open)showHistory(r);
+       dialog.close();
+     }
+   }finally{$('recallFields').disabled=false}
+ };
+ dialog.showModal();
+}
+function tasks(r){
+ if(hasRecall(r))return !recallOpen(r)?[]:[['Recall status','Dealer clearance required before use unless completion is documented. Review dealer record.','https://www.cpsc.gov/Recalls/1997/cpsc-stihl-inc-recall-chain-saws']];
+ if(/CX-5/i.test(r.title)){
+ const last=log(r).filter(e=>Number.isFinite(e.miles)&&/\b(rotated (?:the )?tires|tires rotated|tire rotation completed)\b/i.test(e.receipt?.completed??e.note)).at(-1);
+ const result=[['Tire rotation',last?'Recommended at '+(last.miles+5000).toLocaleString()+' mi · '+((last.miles+5000)-miles(r)).toLocaleString()+' mi remaining at latest reading.':'Mazda recommends every 5,000 mi. Log the last rotation mileage to calculate the next target.',mazda]];
+ return result}
+ if(/251/.test(r.title))return [['Before each use','Check chain lubrication and the bar-oil level.','https://cdnassets.stihlusa.com/1625860183-stihl-ms-251-owners-instruction-manual.pdf#page=39']];
+ if(/Odyssey/.test(r.title)){
+ const latest=log(r).filter(e=>e.carfax?.kind==='Service').at(-1);
+ return [['Maintenance Minder','Record the current oil-life percentage and displayed service codes to identify upcoming work.',''],...(latest?[['Last CARFAX service',latest.date+' · '+latest.carfax.services.join(' · '),'']]:[])];}
+ return [['Schedule needed','Confirm the model-specific schedule and last service.','']]
+}
+function costLabel(usd){
+ return usd==null?'Scan cost unavailable':usd===0?'No scan charge':'Scan cost · $'+usd.toFixed(7)+' USD at standard token rates';
+}
+function money(cents){return '$'+(cents/100).toFixed(2)}
+function targetLabel(d){return d.targetMiles==null?'':'Target '+d.targetMiles.toLocaleString()+' mi'}
+function atTarget(d,value){return d.targetMiles!=null&&Number.isFinite(value)&&value>=d.targetMiles}
+function priorityRank(d){return ({urgent:0,soon:1,routine:2})[d.priority]??2}
+function suggestion(d,value){
+ if(d.due&&/^\d{4}-\d\d-\d\d$/.test(d.due)&&Number.isFinite(Date.parse(d.due))&&new Date(d.due).toISOString().slice(0,10)===d.due)
+   return [d.due,'Service date from document'];
+ if(atTarget(d,value))return [day(),'Mileage target reached'];
+ if(d.priority==='urgent')return [day(),'Urgent finding · review today'];
+ if(d.priority==='soon')return [day(7),'Near-term work · review in 7 days'];
+ if(d.interval)return [day(14),'Check last service against interval in 14 days'];
+ return [day(30),'Routine review in 30 days'];
+}
+function day(offset=0){
+ const d=new Date();
+ d.setDate(d.getDate()+offset);
+ return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+}
+const latestAction=action=>events.findLast(e=>e.action===action);
+async function updateAutomation(action,note,values,previous){
+ if(busy||!ready)return false;
+ busy=true;
+ const id=crypto.randomUUID();
+ const data={id,action,note,key:'garage',miles:null,previous:previous?.id||null,...values};
+ if(action==='reminder')data.ref=previous?.ref||id;
+ try{
+   const response=await fetch('/journal',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)});
+   if(!response.ok)throw Error();
+   await refresh();
+   return true;
+ }catch{alert('Could not confirm this change. Reload to check for updates before retrying.');return false}
+ finally{busy=false}
+}
+function planReminder(r,title='',previous){
+ if(!ready||!rows.length)return;
+ $('target').replaceChildren(...rows.map(x=>new Option(x.title,key(x))));
+ if(r)$('target').value=key(r);
+ $('target').disabled=!!previous;
+ $('subject').value=title;
+ $('due').min=day();
+ $('due').value=previous&&previous.date>day()?previous.date:day(7);
+ $('planTitle').textContent=previous?'Change reminder':'Add reminder';
+ $('planner').showModal();
+ $('plan').onsubmit=async event=>{
+   event.preventDefault();
+   const note=$('subject').value.trim();
+   if(note&&await updateAutomation('reminder',note,{key:$('target').value,date:$('due').value,done:false},previous))$('planner').close();
+ };
+}
+for(const n of [1,7,14,30,60]){
+ const button=el('button',n===1?'Tomorrow':n+' days');
+ button.type='button';
+ button.onclick=()=>$('due').value=day(n);
+ $('shortcuts').append(button);
+}
+$('addReminder').onclick=()=>planReminder();
+$('cancelPlan').onclick=()=>$('planner').close();
+$('preferences').onsubmit=async event=>{
+ event.preventDefault();
+ if(await updateAutomation('preferences','Updated reminder preferences',{days:Number($('frequency').value),resume:$('resume').value},latestAction('preferences')))$('savedPrefs').textContent='Saved';
+};
+$('preferences').oninput=()=>$('savedPrefs').textContent='';
+function renderAutomation(){
+ const prefs=latestAction('preferences')||{days:1,resume:''},review=latestAction('review');
+ $('frequency').value=prefs.days;
+ $('resume').value=prefs.resume;
+ const today=day(),digest=$('digest'),pending=$('pending');
+ const visible=prefs.days>0 && today>=prefs.resume && (!review||Date.parse(today)-Date.parse(review.date)>=prefs.days*86400000);
+ digest.hidden=true;
+ digest.replaceChildren(el('h2','Reminders due'));
+ pending.replaceChildren();
+ const byKey=new Map(rows.map(r=>[key(r),r]));
+ const reminders=new Map();
+ for(const e of events)if(e.action==='reminder')reminders.set(e.ref,e);
+ const reached=e=>byKey.has(e.key)&&e.targetMiles!=null&&atTarget(e,miles(byKey.get(e.key)));
+ const dueNow=e=>e.date<=today||reached(e);
+ for(const e of [...reminders.values()].sort((a,b)=>Number(dueNow(b))-Number(dueNow(a))||
+   (dueNow(a)?priorityRank(a)-priorityRank(b):0)||a.date.localeCompare(b.date))){
+   const r=byKey.get(e.key);
+   if(e.done||!r)continue;
+   function item(){
+     const a=el('article',''),later=el('button',dueNow(e)?'Remind me later':'Edit'),done=el('button','Dismiss');
+     a.append(el('small',[reached(e)?'Mileage reached':e.date,r.title,e.priority].filter(Boolean).join(' · ')),el('strong',e.note));
+     const detail=[e.reason,e.interval,targetLabel(e),e.estimateCents!=null?'Estimate '+money(e.estimateCents):''].filter(Boolean);
+     if(detail.length)a.append(el('small',detail.join(' · ')));
+     a.append(el('br',''),later,done);
+     later.onclick=()=>planReminder(r,e.note,e);
+     done.onclick=()=>updateAutomation('reminder',e.note,{key:e.key,date:e.date,done:true},e);
+     return a;
+   }
+   pending.append(item());
+   if(visible&&dueNow(e)){digest.hidden=false;digest.append(item())}
+ }
+ if(!pending.childElementCount)pending.append(el('small','No open reminders. Add one here or from a maintenance item.'));
+ if(!digest.hidden){
+   const b=el('button','Reviewed · hide for '+prefs.days+(prefs.days===1?' day':' days'));
+   b.onclick=()=>updateAutomation('review','Reviewed reminders',{date:today},review);
+   digest.append(b);
+ }
+ const recent=events.filter(e=>Date.parse(e.at)>=Date.now()-30*86400000);
+ const notes=recent.filter(e=>!e.action||e.action==='note'||e.action==='recall');
+ const count=(n,word)=>n+' '+word+(n===1?'':'s');
+ $('counts').textContent=[count(notes.length,'record'),count(notes.filter(e=>e.attachment).length,'file'),
+   count(recent.filter(e=>e.action==='review').length,'review')].join(' · ');
+ $('activity').replaceChildren(...recent.slice(-20).reverse().map(e=>{
+   const a=el('article','');
+   a.append(el('small',new Date(e.at).toLocaleString()+' · '+(byKey.get(e.key)?.title||'Garage')),
+     el('div',(e.action==='reminder'?(e.done?'Dismissed · ':'Reminder for '+e.date+' · '):'')+e.note));
+   return a;
+ }));
+}
+const icons={
+garage:'M2 21V8l10-6 10 6v13M6 21V10h12v11M6 14h12M6 18h12',
+grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+tool:'M14 6l4 4 4-4a7 7 0 0 1-9 9l-7 7-4-4 7-7a7 7 0 0 1 9-9z',
+bell:'M5 16v-6a7 7 0 0 1 14 0v6l2 2H3zM10 21q2 2 4 0M12 2v1',
+chat:'M21 12a9 9 0 0 1-13 8l-6 2 2-6a9 9 0 1 1 17-4M8 10h8M8 14h5',
+settings:'M3 7h4m4 0h10M3 17h10m4 0h4M7 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M13 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+plus:'M12 5v14M5 12h14',search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',
+more:'M5 12h.5M12 12h.5M19 12h.5',arrow:'M4 12h16m-6-6 6 6-6 6',
+book:'M5 3h14v18H5zM9 8h6M9 12h4M3 7h2M3 12h2M3 17h2',
+meter:'M3 18a10 10 0 1 1 18 0H3M12 15l5-6M7 11l-1-1M12 8V7',
+alert:'M12 3 1 21h22zM12 10v4m0 3v.2'
+};
+function icon(name){
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+ svg.innerHTML='<path d="'+icons[name]+'" fill="none" stroke="currentColor" stroke-width="'+(name==='more'?3.5:1.9)+'" stroke-linecap="round" stroke-linejoin="round"/>';
+ return svg;
+}
+function button(label,symbol,action,compact=false){
+ const b=el('button',compact?'':label);
+ b.className=compact?'icon':'plain';
+ b.title=label;b.setAttribute('aria-label',label);
+ if(symbol)b.prepend(icon(symbol));
+ b.onclick=action;
+ return b;
+}
+// The artwork uses only fixed SVG shapes and palette values.
+function illustration(r){
+ const name=r.title, power=r.group==='Power equipment',off=r.group==='Off-road';
+ const truck=/Sierra/i.test(name),van=/Odyssey/i.test(name),quad=/Foreman/i.test(name);
+ const blue=/blue|2012/i.test(name);
+ const color=truck?'#b45036':blue?'#427394':/2019 Honda/.test(name)?'#8eaaa9':'#fcfbf4';
+ const sky=power?'#f5ebda':off?'#e7e9dc':blue?'#e0edf5':truck?'#f4e7d9':'#e1eee9';
+ const tire=(x,y,radius=19)=>'<g transform="translate('+x+' '+y+') scale('+radius/19+')"><circle r="19" fill="#1d2d30"/><circle r="13" fill="#91a0a0"/><circle r="10" fill="#34474a"/><path d="M0-10V10M-10 0H10M-7-7 7 7M-7 7 7-7" stroke="#e1e6df" stroke-width="3"/><circle r="4" fill="#59696b"/></g>';
+ const wheels=tire(103,110)+tire(254,110);
+ const windows=truck?'M146 56h48l23 26h-71z':van?'M77 59h120l35 24H74z':'M91 60q38-9 100-3l35 24H83z';
+ const body=truck?'M58 76h81V51h59l28 27 70 5v32H58z':van?'M57 104l10-46q2-6 12-6h116q8 0 14 5l36 24 36 6q13 4 14 24l-6 5H59z':'M60 109l3-23 22-28-7-4q54-10 115-2l47 28 41 7q12 4 15 25l-7 4H70z';
+ let drawing='<path fill="'+color+'" d="'+body+'"/><path d="'+windows+'" fill="#344c51"/><path d="M155 57v26M193 57l-2 26" stroke="'+color+'" stroke-width="4"/><path d="M165 60h18l-15 19h-9z" fill="#7d999b" stroke="none"/><path d="M67 101l220-6v16H67" opacity=".12" stroke="none"/><path d="M60 113h231M139 85v24m64-25v25M146 89h10m54 0h9"/><path d="M61 87h14l-4 8H60" fill="#da573f"/><path d="M269 87l21 4 2 6h-14z" fill="#ffedaf"/>'+wheels;
+ if(off)drawing=tire(110,105,quad?24:22)+tire(239,105,quad?24:22)+'<path d="M110 105l54-13 32-36 20-3 23 52M166 95l-29-37m80-4-8-14h-16" fill="none" stroke-width="5"/><path d="M96 52l76 13 30-10-17 31h-35l-13-21zM212 60l35 5-31 3z" fill="#faf6e6"/><path d="M123 56l54 6 23-9-17 15h-35z" fill="#263e44"/><path d="M147 86h35v16h-28z" fill="#899494"/>'+(quad?'<path d="M80 76l12-16h80l28-6 55 9 12 19-40-6-24 27h-58l-15-27z" fill="#bd4536"/>':'<path d="M171 68l33-11-24 22z" fill="#fac442"/>');
+ if(power)drawing=/blower/i.test(name)?'<path d="M122 55h58v60h-58z" fill="#e87530"/><circle cx="150" cy="86" r="22" fill="#fff"/><path d="M178 100l39-3 55 21" fill="none" stroke-width="15"/>':/mower/i.test(name)?'<path d="M149 102L93 39H72" stroke-width="5" fill="none"/><path d="M113 91h126l12 22H101z" fill="#bf4d32"/><path d="M143 91V66h61v25" fill="#314342"/>'+tire(120,114,15)+tire(224,114,15):'<rect x="155" y="86" width="134" height="23" rx="12" fill="#dce1df"/><path d="M108 101H69l13-28h48m-16 0V49h37l10 34m16 3 6-30" stroke-width="8" fill="none"/><rect x="102" y="70" width="83" height="48" rx="9" fill="#ee762d"/><path d="M116 81h35v28h-35z" fill="#f3f1df"/>';
+ return '<svg aria-hidden="true" viewBox="0 0 350 148" preserveAspectRatio="xMidYMax meet"><rect x="-300" width="950" height="148" fill="'+sky+'"/><circle cx="82" cy="47" r="27" fill="#fff9df"/><path d="M-300 96L12 86 59 62 103 80 178 64 222 70 275 42 333 71 371 55 650 94V148H-300" fill="#42675d" opacity=".11"/><path d="M-300 110L23 79 87 100 194 86 291 94 361 73 650 100V148H-300" fill="#395e50" opacity=".12"/><path d="M-300 113H650V148H-300" fill="#fff" opacity=".4"/><ellipse cx="175" cy="127" rx="125" ry="6" fill="#19362c" opacity=".15"/><g stroke="#22373b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">'+drawing+'</g></svg>';
+}
+function render(){
+ const q=$('queue'),items=$('items'),notice=$('notice');
+ q.replaceChildren();items.replaceChildren();notice.replaceChildren();
+ $('status').hidden=true;
+ $('summary').textContent=showDeleted?'Archived items · '+deleted.length:rows.length+' items in your garage';
+ $('bin').textContent=showDeleted?'Back to active items':'Archived items ('+deleted.length+')';
+ $('addReminder').disabled=!rows.length;
+ $('taskSearch').placeholder='Find an item or task';
+ const query=$('taskSearch').value.trim().toLowerCase();
+ for(const r of [...rows].sort((a,b)=>Number(/029/.test(b.title))-Number(/029/.test(a.title)))){
+   for(const [title,desc,url] of tasks(r)){
+     const warning=title==='Recall status';
+     if(warning){
+       const alert=el('div','');alert.className='alert';
+       const text=el('span','');text.append(el('strong','Recall notice · '),r.title);
+       const review=button('Review notice','arrow',()=>{
+         $('taskSearch').value='';render();navigate('maintenance');
+       });
+       alert.append(icon('alert'),text,review);notice.append(alert);
+     }
+     if(!(r.title+' '+title+' '+desc).toLowerCase().includes(query))continue;
+     const a=el('article',''),copy=el('div','');
+     if(warning)a.className='warning';
+     copy.append(el('small',r.title),el('h3',title),el('p',desc));
+     if(url){const link=el('a','View source');link.href=url;link.target='_blank';link.rel='noopener';copy.append(link)}
+     const remind=button('Set reminder','bell',()=>planReminder(r,title));remind.className='secondary';
+     if(warning)copy.append(el('br',''),recallButton(r));
+     a.append(copy,remind);q.append(a);
+   }
+ }
+ for(const r of rows.filter(r=>hasRecall(r)&&!recallOpen(r))){
+   if(!(r.title+' '+recallState(r).note).toLowerCase().includes(query))continue;
+   const details=el('details',''),summary=el('summary','Past recall · '+r.title);
+   details.append(summary,el('p',recallState(r).note),recallButton(r));q.append(details);
+ }
+ if(!q.childElementCount)q.append(el('p',query?'No matching maintenance tasks.':'No active equipment.'));
+ const source=showDeleted?deleted:rows;
+ const groups=['All','Vehicles','Off-road','Power equipment'];
+ $('categories').replaceChildren(...groups.map(group=>{
+   const b=button(group,null,()=>{category=group;render();$('categories').querySelector('[aria-pressed=true]').focus()});
+   b.setAttribute('aria-pressed',String(group===category));return b;
+ }));
+ const term=$('filter').value.toLowerCase().trim();
+ for(const r of [...source].sort((a,b)=>groups.indexOf(a.group)-groups.indexOf(b.group))){
+   const history=log(r);
+   if(category!=='All'&&r.group!==category)continue;
+   if(![r.title,r.card,r.group,...recallEvents(r).map(e=>e.note),...history.map(e=>e.note+' '+(e.attachment?.name||''))].join(' ').toLowerCase().includes(term))continue;
+   const a=el('article',''),art=el('div',''),info=el('div',''),actions=el('div','');
+   a.className='card';art.className='art';info.className='info';actions.className='actions';
+   art.innerHTML=illustration(r);
+   art.querySelector('svg').setAttribute('preserveAspectRatio','xMidYMid meet');
+   art.style.backgroundColor=art.querySelector('rect').getAttribute('fill');
+   const mileage=miles(r),stats=el('div','');stats.className='stats';
+   stats.append(icon(Number.isFinite(mileage)?'meter':'grid'),Number.isFinite(mileage)?mileage.toLocaleString()+' mi · last recorded':r.group);
+   const heading=el('h2','');
+   const cut=r.title.indexOf(' (');
+   const title=cut<0?r.title:r.title.slice(0,cut),detail=cut<0?'':r.title.slice(cut+1);
+   heading.textContent=title;
+   info.append(heading);
+   if(detail)info.append(el('small',detail.replace(/^\(|\)$/g,'')));
+   info.append(stats);
+   if(!showDeleted&&hasRecall(r))info.append(recallButton(r));
+   if(history.length)info.append(el('p',history.at(-1).note));
+   if(showDeleted)actions.append(button('Restore item',null,()=>change('restore',r)));
+   else{
+     const ask=()=>{$('asset').value=key(r);navigate('conversation');$('entry').focus()};
+     art.append(button('More options for '+r.title,'more',()=>optionsFor(r,ask),true));
+     actions.append(button('Records ('+(history.length+recallEvents(r).length)+')','book',()=>openRecords(r)),
+       button('Set reminder for '+r.title,'bell',()=>planReminder(r),true),
+       button('Ask or update '+r.title,'chat',ask,true));
+   }
+   a.append(art,info,actions);items.append(a);
+ }
+ $('empty').hidden=!!items.childElementCount;
+ $('empty').textContent=term||category!=='All'?'No matches. Try a different category or search.':showDeleted?'No archived items.':'Add an item to start your garage.';
+}
+let category='All';
+function optionsFor(r,ask){
+ const list=$('optionList'),dialog=$('options');
+ $('optionTitle').textContent=r.title;
+ const action=(label,symbol,fn)=>button(label,symbol,()=>{dialog.close();fn()});
+ list.replaceChildren(action('Service records','book',()=>openRecords(r)),action('Set reminder','bell',()=>planReminder(r)),action('Ask or update','chat',ask));
+ if(r.id){
+   const l=el('a','Open reference ↗');l.href='https://chatgpt.com/library?file_id='+encodeURIComponent(r.id)+'&account_id=personal';
+   l.target='_blank';l.rel='noopener';list.append(l);
+ }
+ const archive=action('Archive item',null,()=>{
+   if(confirm('Archive “'+r.title+'”? Its history will be kept. You can restore it from Archived items.'))change('archive',r);
+ });
+ archive.id='archive';list.append(archive);dialog.showModal();
+}
+const views=['garage','maintenance','reminders','conversation','usage'];
+function navigate(view){
+ if(!views.includes(view))view='garage';
+ for(const id of views)$(id).hidden=id!==view;
+ for(const b of document.querySelectorAll('header [data-view]')){
+   if(b.dataset.view===view)b.setAttribute('aria-current','page');
+   else b.removeAttribute('aria-current');
+ }
+ if((location.hash||'#garage')!=='#'+view)history.pushState(null,'','#'+view);
+ window.scrollTo(0,0);
+}
+for(const b of document.querySelectorAll('[data-icon]'))b.prepend(icon(b.dataset.icon));
+for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>navigate(b.dataset.view);
+window.onhashchange=()=>navigate(location.hash.slice(1));
+navigate(location.hash.slice(1));
+$('taskSearch').oninput=render;
+$('closeOptions').onclick=()=>$('options').close();
+function say(t){const p=el('p',t);$('messages').append(p);p.scrollIntoView({block:'nearest'})}
+let journalVersion;
+async function refresh(){const res=await Promise.all(['/inventory','/journal'].map(u=>fetch(u,{cache:'no-store'})));if(res.some(x=>!x.ok))throw Error();journalVersion=res[1].headers.get("x-journal-version");[rows,events]=await Promise.all(res.map(x=>x.json()));events=applyRecordChanges(events);const state=new Map();
+ for(const e of events){if(e.action==='create')rows.push({siteKey:e.key,title:e.note,group:e.group,id:null,card:''});if(e.action==='archive'||e.action==='restore')state.set(e.key,e.action)}
+ deleted=rows.filter(r=>state.get(key(r))==='archive');rows=rows.filter(r=>state.get(key(r))!=='archive');const prev=$('asset').value;$('asset').replaceChildren(...rows.map(r=>new Option(r.title,key(r))));if(rows.some(r=>key(r)===prev))$('asset').value=prev;ready=true;renderAutomation();render()}
+
+const scanner=$('scanner');
+let scanUSD,paymentEvidence,originalPaid,selectedFile,scanHash,scanId,scanning=false;
+let sourceRow=null,sourceRecord=null,cardUpload=null;
+const scanMessage=t=>$('scanStatus').textContent=t;
+const scanRow=()=>rows.find(r=>key(r)===$('scanAsset').value);
+const scanVin=()=>$('scanVin').value.trim().toUpperCase();
+function scanLock(lock){
+ scanning=lock;
+ $('scanControls').disabled=$('cancelScan').disabled=lock;
+}
+function showImpact(){
+ const row=scanRow(),vin=scanVin();
+ const bad=!!vin&&(!/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)||
+   (row&&!receiptVins(row).includes(vin)&&(receiptVins(row).length||rows.some(r=>receiptVins(r).includes(vin)))));
+ $('scanVin').setCustomValidity(bad?'Check this VIN and selected vehicle.':'');
+ $('matchInfo').textContent=bad?'VIN mismatch or incomplete VIN. Verify before saving.':
+   !row?'Choose the correct item.':vin&&receiptVins(row).includes(vin)?'VIN matches your garage.':'Verify the item manually. No confirmed VIN match.';
+ $('confirmScan').disabled=!!bad||!row;
+ if(!row){$('impact').textContent='';return}
+ const value=$('scanMiles').valueAsNumber,current=odometer(row,sourceRecord?.id);
+ const message=readingDecision(row,$('scanDate').value,value,sourceRecord?.id);
+ $('sourceWarning').hidden=!sourceRow;
+ if(sourceRow)$('sourceWarning').textContent=key(row)!==key(sourceRow)?
+   (sourceRecord?'Move this record':'Save this receipt')+' from '+sourceRow.title+' to '+row.title+'? Verify the vehicle before confirming.':
+   sourceRecord?'Updates this record in place. The original file stays attached.':'Saving to '+row.title+'.';
+ $('impact').textContent=(Number.isFinite(current.value)?'On file: '+current.value.toLocaleString()+' mi'+(current.date?' · '+current.date:'')+'. ':'')+
+   (message||'Update to '+value.toLocaleString()+' mi.');
+}
+function followup(d={}){
+ const box=el('div',''),text=el('input',''),hint=el('small','');
+ box.className='follow';
+ text.maxLength=150;text.required=true;text.value=d.task||'';text.placeholder='Service to revisit';
+ text.setAttribute('aria-label','Deferred service');
+ box.append(text);
+ function field(title,type,value){
+   const label=el('label',title),input=el(type==='select'?'select':'input','');
+   if(type==='select')for(const name of ['urgent','soon','routine'])input.add(new Option(name[0].toUpperCase()+name.slice(1),name));
+   else input.type=type;
+   input.value=value??'';label.append(input);box.append(label);return input;
+ }
+ const priority=field('Priority','select',d.priority||'routine');
+ const date=field('Review date','date','');
+ const quote=field('Estimate (USD)','number',d.estimateCents==null?'':d.estimateCents/100);
+ quote.min=0;quote.max=9999999.99;quote.step='.01';
+ const target=field('Target miles','number',d.targetMiles);
+ target.min=0;target.max=9999999;target.step=1;
+ const reason=field('Finding','text',d.reason),interval=field('Service interval','text',d.interval);
+ reason.maxLength=220;interval.maxLength=100;
+ for(const field of [reason,interval])field.parentElement.style.gridColumn='1/-1';
+ let manual=false;
+ box.suggest=()=>{
+   box.dataset.priority=priority.value;
+   if(manual)return;
+   const value=Math.max($('scanMiles').valueAsNumber||0,scanRow()?odometer(scanRow(),sourceRecord?.id).value||0:0);
+   const [when,why]=suggestion({priority:priority.value,due:d.due,targetMiles:target.value?target.valueAsNumber:null,interval:interval.value},value);
+   date.value=when;hint.textContent=why;
+ };
+ date.oninput=()=>{manual=true;hint.textContent=date.value?'Your review date':'History only'};
+ priority.onchange=target.oninput=interval.oninput=box.suggest;
+ box.suggest();
+ const remove=button('Remove',null,()=>{box.remove();$('confirmed').checked=false});
+ remove.type='button';box.append(hint,remove);
+ box.read=()=>({task:text.value.trim(),due:date.value||null,estimateCents:cents(quote),priority:priority.value,
+   reason:reason.value.trim(),interval:interval.value.trim(),targetMiles:target.value?target.valueAsNumber:null});
+ $('followups').append(box);
+}
+function cents(input){return input.value===''?null:Math.round(input.valueAsNumber*100)}
+function reviewReceipt({draft:d,hash,sample,cost,check,verificationCost,extractionCost}){
+ scanHash=hash;scanId=crypto.randomUUID();scanUSD=cost??null;
+ $('scanPrice').textContent=costLabel(scanUSD)+(check?.skipped?'':verificationCost!=null?' · Includes $'+verificationCost.toFixed(7)+' verification':
+   check&&extractionCost!=null?' · Extraction $'+extractionCost.toFixed(7):'');
+ const panel=$('quoteCheck');
+ panel.replaceChildren();
+ if(check){
+   const status=check.skipped?
+     (check.uncertain?'Possible estimate · Check the quote manually. No second scan.':'No separate estimate found · One scan only.'):
+     check.failed?'Verify manually':check.lines+' quoted repairs checked'+
+     (check.balanced===true?' · Subtotal matches':check.balanced===false?' · Check subtotal':' · No subtotal verified');
+   panel.append(el('strong',status));
+   for(const conflict of check.review||[])panel.append(el('p','Held for review · '+conflict));
+   if(check.notes.length){
+     const details=el('details',''),list=el('ul','');
+     details.open=!!check.failed;
+     details.append(el('summary','Review '+check.notes.length+' verification notes'));
+     for(const note of check.notes)list.append(el('li',note));
+     details.append(list);panel.append(details);
+   }
+ }
+ $('scanHeading').textContent='Review receipt';
+ $('scanSource').textContent=(sample?'Sample · ':'')+(sourceRecord?.attachment.name||selectedFile.name)+' · '+(d.vehicle||'Vehicle unclear');
+ $('scanWarnings').textContent=[d.warnings,d.vin?'VIN read from document: '+d.vin:''].filter(Boolean).join(' · ');
+ $('scanVin').value=d.vin;
+ $('scanAsset').replaceChildren(new Option('Choose an item',''),...rows.map(r=>new Option(r.title,key(r))));
+ const matched=matchReceipt(d);
+ $('scanAsset').value=matched||(sourceRow&&!d.vin&&!d.vehicle?key(sourceRow):'');
+ $('scanDate').max=day();$('scanDate').value=d.date||'';
+ $('scanMiles').value=d.miles??sourceRecord?.miles??(cardUpload?$('reading').value:'');
+ const oldNote=sourceRecord?sourceRecord.note===sourceRecord.attachment.name?'':sourceRecord.note:cardUpload?$('work').value.trim():'';
+ $('originalLabel').hidden=!oldNote;$('originalNotes').value=oldNote;
+ $('confirmScan').textContent=sourceRecord?'Confirm and update':'Confirm and save';
+ $('scanInvoice').value=d.invoice;$('scanShop').value=d.shop;
+ $('billed').value=d.invoicedCents==null?'':(d.invoicedCents/100).toFixed(2);
+ originalPaid=d.paidCents;paymentEvidence=d.paymentEvidence||'';
+ $('paymentHint').textContent=paymentEvidence?'Payment evidence · '+paymentEvidence:'Leave Paid blank unless payment is confirmed.';
+ $('scanCost').value=d.paidCents==null?'':(d.paidCents/100).toFixed(2);
+ $('completed').value=d.completed.join('\n');
+ $('followups').replaceChildren();
+ for(const item of [...d.deferred].sort((a,b)=>priorityRank(a)-priorityRank(b)))followup(item);
+ $('pickFile').hidden=true;$('reviewScan').hidden=false;
+ scanMessage('');showImpact();scanner.scrollTop=0;
+}
+async function analyze(sample){
+ if(scanning)return;
+ scanLock(true);
+ try{
+   if(sample){
+     const res=await fetch('/sample-receipt');
+     if(!res.ok)throw Error();
+     selectedFile=new File([await res.blob()],'sample.pdf',{type:'application/pdf'});
+   }else selectedFile=cardUpload||$('scanFile').files[0];
+   const form=new FormData();
+   if(sourceRecord)form.append('existingId',sourceRecord.id);
+   else{
+     if(!selectedFile?.size||selectedFile.size>10*1024*1024)return scanMessage('Select a file up to 10 MB.');
+     form.append('document',selectedFile);
+   }
+   scanMessage('Reading and checking repair quotes… Nothing has been saved.');
+   const res=await fetch('/scan',{method:'POST',body:form});
+   const data=await res.json();
+   if(!res.ok)return scanMessage((data.error||'Unable to analyze this file.')+(data.cost!=null?' '+costLabel(data.cost):''));
+   reviewReceipt(data);
+ }catch{scanMessage('Analysis unavailable. Try again or enter the record manually.')}
+ finally{scanLock(false)}
+}
+function beginScan(row=null,record=null,file=null){
+ if(!ready||busy)return;
+ sourceRow=row;sourceRecord=record;cardUpload=file;
+ $('scanForm').reset();$('pickFile').hidden=false;$('reviewScan').hidden=true;
+ $('selectDocument').hidden=!!row;
+ $('sample').hidden=!!row||!sampleAvailable;
+ $('scanContext').textContent=row?row.title+' · '+(record?.attachment.name||file.name):'Select one invoice or service record.';
+ $('scanHeading').textContent=record?'Analyze existing document':'Scan a receipt';
+ $('sourceWarning').hidden=true;
+ scanMessage('');scanner.showModal();
+}
+const sampleAvailable=!$('sample').hidden;
+$('scan').onclick=()=>beginScan();
+$('cancelScan').onclick=()=>scanner.close();
+scanner.oncancel=e=>{if(scanning)e.preventDefault()};
+scanner.onclose=()=>{selectedFile=sourceRow=sourceRecord=cardUpload=null;$('scanForm').reset();$('followups').replaceChildren()};
+$('analyze').onclick=()=>analyze(false);
+$('sample').onclick=()=>analyze(true);
+$('addFollow').onclick=()=>{followup();$('confirmed').checked=false};
+$('reviewScan').oninput=e=>{
+ if(['scanMiles','scanAsset'].includes(e.target.id))for(const box of $('followups').children)box.suggest();
+ if(e.target!==$('confirmed'))$('confirmed').checked=false;
+ showImpact();
+};
+$('scanForm').onsubmit=async e=>{
+ e.preventDefault();
+ if(scanning||busy||!scanRow()||!$('confirmed').checked||$('reviewScan').hidden)return;
+ const row=scanRow(),date=$('scanDate').value,value=$('scanMiles').valueAsNumber;
+ const deferred=[...$('followups').children].map(b=>b.read());
+ const paidCents=cents($('scanCost'));
+ const receipt={hash:scanHash,vin:scanVin(),shop:$('scanShop').value.trim(),invoice:$('scanInvoice').value.trim(),
+   paidCents,scanUSD,invoicedCents:cents($('billed')),paymentEvidence:paidCents===originalPaid?paymentEvidence:'',completed:$('completed').value.trim(),deferred,
+   historyOnly:!!readingDecision(row,date,value,sourceRecord?.id)};
+ const note=[$('originalNotes').value.trim(),receipt.completed,...deferred.map(d=>'Deferred: '+d.task+(d.estimateCents==null?'':' · Estimate '+money(d.estimateCents))),receipt.shop,receipt.invoice?'Invoice '+receipt.invoice:'',
+   receipt.invoicedCents!=null?'Invoiced '+money(receipt.invoicedCents):'',receipt.paidCents!=null?'Paid '+money(receipt.paidCents):''].filter(Boolean).join('\n')||'Service document';
+ if(deferred.length>30||deferred.some(d=>!d.task||d.task.length>150))return scanMessage('Use up to 30 follow-ups with 1 to 150 characters each.');
+ if(note.length>2000)return scanMessage('Shorten the service details to fit 2,000 characters.');
+ const form=new FormData();
+ const entry={id:scanId,key:key(row),date,miles:value,note,receipt};
+ if(sourceRecord)Object.assign(entry,{existingId:sourceRecord.id,originalKey:sourceRecord.key,attachmentId:sourceRecord.attachment.id});
+ const options=sourceRecord?{headers:{'content-type':'application/json'},body:JSON.stringify(entry)}:{body:form};
+ if(!sourceRecord){form.append('entry',JSON.stringify(entry));form.append('document',selectedFile)}
+ scanLock(true);busy=true;scanMessage('Saving record…');
+ try{
+   const res=await fetch('/journal',{method:'POST',...options});
+   if(!res.ok){
+     const msg=await res.json().catch(()=>({}));
+     return scanMessage(msg.error||'Could not save. Reload and check history before retrying.');
+   }
+   scanner.close();
+   if($('records').open)$('records').close();
+   try{
+     await refresh();openRecords(row);
+     $('feedback').textContent='Receipt saved. Check Reminders for open follow-ups.';
+   }catch{alert('Saved. Reload to refresh your garage.')}
+ }catch{scanMessage('Save not confirmed. Check history before retrying.')}
+ finally{busy=false;scanLock(false)}
+};
+
+function answer(r,t){
+ if(hasRecall(r)&&/recall|clearance|gas cap|fuel cap|97-070|due|upcoming|schedule|next service/i.test(t)){
+   return !recallOpen(r)?'Recorded status · '+recallState(r).note:tasks(r)[0][1];
+ }
+ if(hasRecall(r)&&/history|latest updates|service log/i.test(t)&&recallState(r))
+   return [...log(r),...recallEvents(r)].sort((a,b)=>a.at.localeCompare(b.at)).slice(-6).map(e=>e.note).join('\n');
+ if(/due|upcoming|schedule|next service/i.test(t))return tasks(r).map(x=>x[0]+' · '+x[1]).join('\n');
+ if(/odometer|how many miles|current mileage/i.test(t)&&Number.isFinite(miles(r)))return 'Last recorded mileage: '+miles(r).toLocaleString()+' mi.';
+ const tokens=t.toLowerCase().replace(/tires/g,'tire wheel psi').replace(/sparkplug/g,'spark plug').split(/[^a-z0-9]+/).filter(w=>w.length>2&&!['what','does','the','for','its','have','take','this','that','how','which','with','can','are','was','has','get','use','about'].includes(w));
+ if(/history|latest updates|service log/i.test(t)&&log(r).length)return log(r).slice(-6).map(e=>recordDate(e)+' · '+e.note).join('\n');
+ let heading='';const lines=[];for(const line of r.card.split('\n')){if(line.startsWith('#'))heading=line;else if(hasRecall(r)&&!recallOpen(r)&&/recall repair history is unknown/i.test(line))continue;else if(line.trim()&&!/https?:|^\|[- |]+$/.test(line))lines.push({line,heading})}
+ const matches=[...log(r).slice().reverse().map(e=>({line:e.note,heading:'Recorded update'})),...lines].map(x=>({...x,score:tokens.reduce((n,w)=>n+(x.line.toLowerCase().includes(w)?4:x.heading.toLowerCase().includes(w)?1:0),0)})).filter(x=>x.score).sort((a,b)=>b.score-a.score).slice(0,3);
+ return matches.length?matches.map(x=>x.line.replace(/\*\*|\x60/g,'')).join('\n'):'No matching detail in this equipment record. Try a component name, mileage, or upcoming maintenance.'}
+$('chat').onsubmit=e=>{e.preventDefault();const r=rows.find(r=>key(r)===$('asset').value),t=$('entry').value.trim();if(!r||!t)return;say(r.title+' · '+t);say(answer(r,t));$('entry').value=''};
+$('save').onclick=async()=>{const r=rows.find(r=>key(r)===$('asset').value),t=$('entry').value.trim();if(!ready||!r||!t||busy)return;busy=true;const match=t.match(/\b(?:at\s+|odometer\s*[:=]?\s*)([\d,]+)\s*(?:mi(?:les)?\b|$)/i)||t.match(/^([\d,]+)\s*(?:miles|mi)$/i);const payload={id:crypto.randomUUID(),key:key(r),note:t,miles:match?Number(match[1].replaceAll(',','')):null};try{let res;for(let i=0;i<3;i++){res=await fetch('/journal',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload)});if(res.status!==409)break}if(!res.ok)throw Error();$('entry').value='';say('Saved to '+r.title+' · '+t);await refresh()}catch{say('Could not confirm refresh. Check the record before retrying.')}finally{busy=false}};
+async function change(action,r,group){
+ if(busy||!ready)return;busy=true;
+ const id=crypto.randomUUID();const data={id,action,key:action==='create'?'site-'+id:key(r),note:r.title,miles:null,group};
+ try{let res;for(let i=0;i<3;i++){res=await fetch('/journal',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)});if(res.status!==409)break}if(!res.ok)throw Error();if(action==='create'){$('newItem').close();$('addForm').reset();showDeleted=false;category='All';$('filter').value=''}await refresh();if(action==='create')$('asset').value=data.key}
+ catch{alert('Could not confirm the change. Refresh the garage to check.')}finally{busy=false}
+}
+$('add').onclick=()=>$('newItem').showModal();$('cancelAdd').onclick=()=>$('newItem').close();
+$('addForm').onsubmit=e=>{e.preventDefault();const title=$('name').value.trim();if(title)change('create',{title},$('group').value)};
+$('bin').onclick=()=>{showDeleted=!showDeleted;category='All';$('filter').value='';render();window.scrollTo(0,0)};
+$('filter').oninput=render;refresh().catch(()=>{$('status').hidden=false;$('status').textContent='Records could not load. Reload to retry.'});
+</script></html>
