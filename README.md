@@ -4,6 +4,18 @@
 
 A service invoice often mixes completed work with recommendations. My Garage keeps those separate so a quote for next month does not become a repair in today's history.
 
+**[Download the 21-second walkthrough (MP4)](https://github.com/jeff-pierce/my-garage/raw/refs/heads/main/media/my-garage.mp4)** · Silent with captions · Fictional data
+
+![Walkthrough of a sample receipt becoming a service record and a cabin filter reminder](media/preview.gif)
+
+## From receipt to reminder
+
+The sample invoice shows $124.95 paid for an oil change and tire rotation. The shop also recommended a cabin filter. After you confirm the visit, My Garage records the completed work and schedules a separate reminder for the filter.
+
+| Garage overview | Receipt review | Follow-up reminder |
+| --- | --- | --- |
+| [![Five fictional garage items](media/garage.png)](media/garage.png) | [![Sample invoice with provider, mileage and payment](media/review.png)](media/review.png) | [![Cabin filter replacement reminder](media/reminders.png)](media/reminders.png) |
+
 ## Try the demo in two minutes
 
 Use Node.js 24 and npm. Fork or download this repository, open the project folder in a terminal and run
