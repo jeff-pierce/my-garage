@@ -1,8 +1,8 @@
 # My Garage
 
-**A maintenance tracker that turns a receipt into a service record and a follow-up plan.**
+**A maintenance tracker that captures receipts, stores service records, and tracks upcoming repairs.**
 
-A service invoice often mixes completed work with recommendations. My Garage keeps those separate so a quote for next month does not become a repair in today's history.
+A service invoice often comes with recommendations that aren't completed. My Garage keeps track of what was done and separates the recommendations into future repairs for budgeting purposes. It also keeps track of the exact specs on your cars to you can look up parts for DIY repairs or upgrades and know exactly what fits and what doesn't.
 
 **[Download the 21-second walkthrough (MP4)](https://github.com/jeff-pierce/my-garage/raw/refs/heads/main/media/my-garage.mp4)** · Silent with captions · Fictional data
 
